@@ -58,17 +58,20 @@ jobs:
           grep -E '^8\.3\.[0-9]+$' versions.txt | head -3 || (echo "ERROR: no 8.3.x versions found" && exit 1)
           grep -Eq '^8\.3\.0$' versions.txt
 
-      # PHP is compiled from source (several minutes per version), so a real
-      # install is not run here. PreInstall is exercised instead through the
-      # platform guard: Windows must be rejected before anything is downloaded.
-      - name: Windows install is rejected
+      # PHP is compiled from source on Unix (several minutes per version), so a
+      # real install is only run on Windows, which uses prebuilt binaries.
+      # 8.6 is a supported release (listed with a checksum); 8.3.0 is only in
+      # the archives and uses an older compiler (vs16) in its file name.
+      - name: Windows install
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          if mise install php@8.4.1; then
-            echo "ERROR: install should fail on Windows"
-            exit 1
-          fi
+          for v in 8.6 8.3.0; do
+            mise install "php@$v"
+            mise x "php@$v" -- php -r 'echo PHP_VERSION, PHP_EOL;'
+            mise x "php@$v" -- php -r 'exit(extension_loaded("openssl") && extension_loaded("mbstring") ? 0 : 1);'
+            mise x "php@$v" -- composer --version
+          done
 
       # Only the hooks pass stylua today; metadata.lua has pre-existing
       # formatting differences, so it is not checked.
