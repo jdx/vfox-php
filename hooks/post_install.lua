@@ -43,6 +43,7 @@ local WINDOWS_EXTENSIONS = {
     "mysqli",
     "openssl",
     "pdo_mysql",
+    "pdo_pgsql",
     "pdo_sqlite",
     "soap",
     "sockets",

@@ -28,7 +28,8 @@ end
 --- windows.php.net builds x64 and x86. Windows on ARM runs the x64 build
 --- under emulation, so it gets that one too.
 local function windows_arch()
-    if RUNTIME.archType == "386" then
+    -- mise reports Rust's "x86"; standalone vfox reports Go's "386"
+    if RUNTIME.archType == "x86" or RUNTIME.archType == "386" then
         return "x86"
     end
     return "x64"
@@ -36,19 +37,27 @@ end
 
 --- Finds the official non-thread-safe build of `version` on windows.php.net.
 --- The file name carries the compiler (vc15, vs16, vs17, vs18, ...), which
---- changes between PHP minors, so it is looked up rather than computed.
+--- changes between PHP minors (and is upper case, e.g. VC14, in old ones), so
+--- it is looked up rather than computed.
 --- Supported releases are listed with their SHA-256 in sha256sum.txt; older
 --- ones are only in the archives directory, which publishes no checksums.
 local function windows_download(version)
-    local file_pattern = "php%-" .. pattern_escape(version) .. "%-nts%-Win32%-v[sc]%d+%-" .. windows_arch() .. "%.zip"
+    local file_pattern = "php%-"
+        .. pattern_escape(version)
+        .. "%-nts%-Win32%-[vV][sScC]%d+%-"
+        .. windows_arch()
+        .. "%.zip"
 
-    local sums = fetch(WINDOWS_DOWNLOADS .. "sha256sum.txt")
-    if sums ~= nil then
-        for line in string.gmatch(sums, "[^\r\n]+") do
-            local sha256, file = string.match(line, "^(%x+)%s+%*?(" .. file_pattern .. ")%s*$")
-            if file ~= nil then
-                return { url = WINDOWS_DOWNLOADS .. file, sha256 = string.lower(sha256) }
-            end
+    -- Fail rather than fall back to the unchecked archives when the checksum
+    -- list cannot be fetched: supported releases are in both places.
+    local sums, sums_err = fetch(WINDOWS_DOWNLOADS .. "sha256sum.txt")
+    if sums == nil then
+        error("Failed to fetch PHP checksums from windows.php.net: " .. sums_err)
+    end
+    for line in string.gmatch(sums, "[^\r\n]+") do
+        local sha256, file = string.match(line, "^(%x+)%s+%*?(" .. file_pattern .. ")%s*$")
+        if file ~= nil then
+            return { url = WINDOWS_DOWNLOADS .. file, sha256 = string.lower(sha256) }
         end
     end
 

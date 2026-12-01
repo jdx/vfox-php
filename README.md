@@ -75,7 +75,14 @@ sudo dnf install autoconf bison re2c pkgconfig gcc-c++ \
 
 ### Windows
 
-Nothing to install. Windows uses the official non-thread-safe x64 builds from
+No build tools are needed, but PHP needs the Microsoft Visual C++
+Redistributable (Visual Studio 2015–2022 or later) for its architecture:
+
+```powershell
+winget install Microsoft.VCRedist.2015+.x64
+```
+
+Windows uses the official non-thread-safe x64 builds from
 [windows.php.net](https://windows.php.net/download/) (Windows on ARM runs the
 x64 build under emulation). The plugin writes a `php.ini` next to `php.exe` that
 sets `extension_dir` and enables the extensions the build ships among the ones
