@@ -6,9 +6,10 @@ A [vfox](https://github.com/version-fox/vfox) / [mise](https://mise.jdx.dev) plu
 
 - **Dynamic version fetching**: Automatically fetches available versions from PHP's GitHub repository
 - **Always up-to-date**: No static version list to maintain
-- **Compiles from source**: Uses official PHP source releases
+- **Compiles from source**: Uses official PHP source releases on Linux and macOS
+- **Prebuilt on Windows**: Installs the official binaries from [windows.php.net](https://windows.php.net/download/)
 - **Automatic Composer**: Installs Composer after PHP
-- **Cross-platform**: Works on Linux and macOS
+- **Cross-platform**: Works on Linux, macOS and Windows
 
 ## Requirements
 
@@ -71,6 +72,16 @@ sudo dnf install autoconf bison re2c pkgconfig gcc-c++ \
     libwebp-devel gmp-devel libsodium-devel readline-devel bzip2-devel \
     sqlite-devel zlib-devel
 ```
+
+### Windows
+
+Nothing to install. Windows uses the official non-thread-safe x64 builds from
+[windows.php.net](https://windows.php.net/download/) (Windows on ARM runs the
+x64 build under emulation). The plugin writes a `php.ini` next to `php.exe` that
+sets `extension_dir` and enables the extensions the build ships among the ones
+listed under [Included Extensions](#included-extensions), and installs Composer
+as `composer.bat`. Versions windows.php.net does not publish, such as release
+candidates, cannot be installed on Windows.
 
 ## Installation
 
@@ -149,6 +160,10 @@ This plugin:
 4. Configures with platform-appropriate options
 5. Compiles with `make && make install`
 6. Installs Composer
+
+On Windows, steps 2–5 are replaced by downloading the prebuilt zip (verified
+against windows.php.net's `sha256sum.txt` for supported releases) and writing
+a `php.ini`.
 
 ## Troubleshooting
 
