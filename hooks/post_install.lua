@@ -392,6 +392,12 @@ function configure_macos(configureOptions, homebrew_prefix)
     -- libzip.pc does not enable --with-zip.
     local zip_check = os.execute(envPrefix .. "pkg-config --exists libzip 2>/dev/null")
     local has_libzip = zip_check == 0 or zip_check == true
+    -- configure also accepts explicit LIBZIP_CFLAGS/LIBZIP_LIBS instead of a .pc file
+    local zip_cflags = os.getenv("LIBZIP_CFLAGS")
+    local zip_libs = os.getenv("LIBZIP_LIBS")
+    if zip_cflags ~= nil and zip_cflags ~= "" and zip_libs ~= nil and zip_libs ~= "" then
+        has_libzip = true
+    end
     if has_libzip then
         configureOptions = configureOptions .. " --with-zip"
     else
