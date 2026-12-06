@@ -387,16 +387,11 @@ function configure_macos(configureOptions, homebrew_prefix)
 
     -- Enable zip when libzip is installed, as configure_linux does. libzip is
     -- already on PKG_CONFIG_PATH above, which is how ext/zip finds it.
-    local has_libzip = false
-    local libzip_lib = io.open(homebrew_prefix .. "/opt/libzip/lib", "r")
-    if libzip_lib ~= nil then
-        libzip_lib:close()
-        has_libzip = true
-    else
-        -- Fall back to whatever pkg-config can see (e.g. libzip outside Homebrew)
-        local zip_check = os.execute("pkg-config --exists libzip 2>/dev/null")
-        has_libzip = zip_check == 0 or zip_check == true
-    end
+    -- Ask pkg-config in the same environment configure will run in (envPrefix
+    -- exports the Homebrew PKG_CONFIG_PATH), so a lib dir without a usable
+    -- libzip.pc does not enable --with-zip.
+    local zip_check = os.execute(envPrefix .. "pkg-config --exists libzip 2>/dev/null")
+    local has_libzip = zip_check == 0 or zip_check == true
     if has_libzip then
         configureOptions = configureOptions .. " --with-zip"
     else
