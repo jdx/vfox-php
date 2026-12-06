@@ -385,6 +385,16 @@ function configure_macos(configureOptions, homebrew_prefix)
         configureOptions = configureOptions .. " --with-external-gd"
     end
 
+    -- Enable zip when libzip is installed, as configure_linux does. libzip is
+    -- already on PKG_CONFIG_PATH above, which is how ext/zip finds it.
+    local libzip_lib = io.open(homebrew_prefix .. "/opt/libzip/lib", "r")
+    if libzip_lib ~= nil then
+        libzip_lib:close()
+        configureOptions = configureOptions .. " --with-zip"
+    else
+        io.stderr:write("Info: libzip not found, skipping --with-zip\n")
+    end
+
     return configureOptions, envPrefix
 end
 
