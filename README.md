@@ -150,7 +150,7 @@ To set them in `mise.toml` instead, use `install_env`:
 
 ```toml
 [tools]
-"vfox:php" = { version = "8.4.17", install_env = { PHP_EXTRA_CONFIGURE_OPTIONS = "--with-pdo-sqlite" } }
+"php" = { version = "8.4.17", install_env = { PHP_EXTRA_CONFIGURE_OPTIONS = "--with-pdo-sqlite" } }
 ```
 
 ## Included Extensions
