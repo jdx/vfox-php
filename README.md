@@ -146,13 +146,20 @@ Or override all configure options (prefix is always added):
 PHP_CONFIGURE_OPTIONS="--with-openssl --enable-mbstring" mise install php@8.4.17
 ```
 
+To set them in `mise.toml` instead, use `install_env`:
+
+```toml
+[tools]
+"php" = { version = "8.4.17", install_env = { PHP_EXTRA_CONFIGURE_OPTIONS = "--with-pdo-sqlite" } }
+```
+
 ## Included Extensions
 
 The default build includes many common extensions:
 
 - **Database**: mysqli, pdo_mysql, pdo_pgsql (if libpq available)
 - **String**: mbstring, intl, gettext, iconv
-- **Compression**: zlib, bz2, zip
+- **Compression**: zlib, bz2, zip (if libzip is available, on both macOS and Linux)
 - **Crypto**: openssl, sodium
 - **Graphics**: gd (with freetype, jpeg, png, webp)
 - **Other**: curl, bcmath, calendar, exif, fpm, pcntl, soap, sockets
