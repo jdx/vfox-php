@@ -65,6 +65,8 @@ jobs:
       - name: Windows install
         if: runner.os == 'Windows'
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for v in 8.6 8.3.0; do
             mise install "php@$v"
@@ -77,4 +79,6 @@ jobs:
       # formatting differences, so it is not checked.
       - name: Check Lua formatting
         if: runner.os == 'Linux'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mise x stylua@2.5.2 -- stylua --check hooks
