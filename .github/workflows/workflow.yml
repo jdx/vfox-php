@@ -42,7 +42,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $pluginDir = "$env:LOCALAPPDATA\mise\plugins"
+          # mise-action sets MISE_DATA_DIR on hosted Windows runners
+          $dataDir = if ($env:MISE_DATA_DIR) { $env:MISE_DATA_DIR } else { "$env:LOCALAPPDATA\mise" }
+          $pluginDir = "$dataDir\plugins"
           New-Item -ItemType Directory -Force -Path $pluginDir
           New-Item -ItemType Junction -Path "$pluginDir\php" -Target $PWD
 
