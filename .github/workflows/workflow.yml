@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: jdx/mise-action@9149ea85001c7435d5a66bb127d6a1b6227cb0a5 # v5
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -42,7 +42,9 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $pluginDir = "$env:LOCALAPPDATA\mise\plugins"
+          # mise-action sets MISE_DATA_DIR on hosted Windows runners
+          $dataDir = if ($env:MISE_DATA_DIR) { $env:MISE_DATA_DIR } else { "$env:LOCALAPPDATA\mise" }
+          $pluginDir = "$dataDir\plugins"
           New-Item -ItemType Directory -Force -Path $pluginDir
           New-Item -ItemType Junction -Path "$pluginDir\php" -Target $PWD
 
@@ -65,6 +67,8 @@ jobs:
       - name: Windows install
         if: runner.os == 'Windows'
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for v in 8.6 8.3.0; do
             mise install "php@$v"
@@ -77,4 +81,6 @@ jobs:
       # formatting differences, so it is not checked.
       - name: Check Lua formatting
         if: runner.os == 'Linux'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: mise x stylua@2.5.2 -- stylua --check hooks
