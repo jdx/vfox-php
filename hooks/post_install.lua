@@ -154,8 +154,12 @@ local function patch_source(sdkPath)
                 if f == nil then
                     error("Failed to write " .. path .. ": " .. tostring(err))
                 end
-                f:write(string.sub(content, 1, first - 1) .. patch.new .. string.sub(content, last + 1))
-                f:close()
+                local wrote, write_err =
+                    f:write(string.sub(content, 1, first - 1) .. patch.new .. string.sub(content, last + 1))
+                local closed, close_err = f:close()
+                if not wrote or not closed then
+                    error("Failed to write " .. path .. ": " .. tostring(write_err or close_err))
+                end
             end
         end
     end
@@ -604,17 +608,20 @@ function provide_pear_installer(sdkPath)
     end
 
     print("Downloading the PEAR installer...")
+    -- Only a verified file gets the name make looks for, so an interrupted
+    -- download is never mistaken for an installer the release includes
+    local download = path .. ".download"
     -- Like fetch_https_body: mise's try_download_file and standalone vfox's
     -- download_file return the error
     local err
     if http.try_download_file ~= nil then
         local _
-        _, err = http.try_download_file({ url = PEAR_INSTALLER.url }, path)
+        _, err = http.try_download_file({ url = PEAR_INSTALLER.url }, download)
     else
-        err = http.download_file({ url = PEAR_INSTALLER.url }, path)
+        err = http.download_file({ url = PEAR_INSTALLER.url }, download)
     end
     if err ~= nil then
-        os.remove(path)
+        os.remove(download)
         io.stderr:write("Warning: Failed to download the PEAR installer, leaving it to make: " .. tostring(err) .. "\n")
         return
     end
@@ -624,15 +631,19 @@ function provide_pear_installer(sdkPath)
             "cd %s && sapi/cli/php -n -r %s",
             shell_quote(sdkPath),
             shell_quote(
-                "exit(hash_file('sha256', 'pear/install-pear-nozlib.phar') === '"
+                "exit(hash_file('sha256', 'pear/install-pear-nozlib.phar.download') === '"
                     .. PEAR_INSTALLER.sha256
                     .. "' ? 0 : 1);"
             )
         )
     )
     if status ~= 0 and status ~= true then
-        os.remove(path)
+        os.remove(download)
         error("PEAR installer checksum verification failed")
+    end
+    local renamed, rename_err = os.rename(download, path)
+    if not renamed then
+        error("Failed to write " .. path .. ": " .. tostring(rename_err))
     end
 end
 
