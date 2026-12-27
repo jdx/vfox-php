@@ -170,7 +170,7 @@ This plugin:
 
 1. Fetches available versions from [github.com/php/php-src](https://github.com/php/php-src) tags
 2. Downloads the source tarball for the requested version
-3. Runs `./buildconf --force` to generate configure script
+3. Patches releases that need it to build with current libraries (see [Older PHP versions](#older-php-versions)), then runs `./buildconf --force` to generate configure script
 4. Configures with platform-appropriate options
 5. Compiles with `make && make install`
 6. Installs Composer
@@ -178,6 +178,16 @@ This plugin:
 On Windows, steps 2–5 are replaced by downloading the prebuilt zip (verified
 against windows.php.net's `sha256sum.txt` for supported releases) and writing
 a `php.ini`.
+
+### Older PHP versions
+
+PHP 8.0 and older no longer get updates from the PHP project, and their source
+does not compile as released with current compilers, OpenSSL 3, ICU or libxml2.
+For PHP 7.4 to 8.2 the plugin compiles in C17 mode and, where a release needs
+it, applies small fixes taken from later PHP releases before running
+`buildconf`. OpenSSL 1.1 is not needed. OpenSSL 3 turns some old algorithms off
+by default (such as RC4 and Blowfish), so they are missing from `openssl_*`
+functions compared to a build against 1.1.
 
 ## Troubleshooting
 
